@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-Frame-Options" content="ALLOWALL" />
+  <base target="_blank" />
+  <title>Emergn | Engagements Dashboard</title>
+  <style>
+    :root {
+      --navy:         #0D1E3C;
+      --navy-mid:     #1A3055;
+      --teal:         #00BDC4;
+      --teal-light:   #E0F7FA;
+      --orange:       #F05A28;
+      --orange-light: #FEF0EB;
+      --bg:           #F0F4F8;
+      --card:         #FFFFFF;
+      --text:         #1A2B4A;
+      --muted:        #64748B;
+      --subtle:       #94A3B8;
+      --border:       #E2E8F0;
+      --success:      #10B981;
+      --success-bg:   #ECFDF5;
+      --warn:         #F59E0B;
+      --warn-bg:      #FFFBEB;
+      --danger:       #EF4444;
+      --danger-bg:    #FEF2F2;
+      --purple:       #8B5CF6;
+      --purple-bg:    #F5F3FF;
+      --blue:         #3B82F6;
+      --blue-bg:      #EFF6FF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* âââ HEADER âââââââââââââââââââââââââââââââââââââââââââââââ */
+    .header {
+      background: var(--navy);
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.35);
+    }
+
+    .header-left { display: flex; align-items: center; gap: 18px; }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .logo em { color: var(--teal); font-style: normal; }
+
+    .vr { width: 1px; height: 22px; background: rgba(255,255,255,.18); }
+
+    .header-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255,255,255,.8);
+      letter-spacing: .3px;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 20px; }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: rgba(255,255,255,.75);
+    }
+    .stat-pill strong { color: #fff; font-size: 13px; }
+
+    .last-updated {
+      font-size: 11px;
+      color: rgba(255,255,255,.4);
+    }
+    .last-updated b { color: var(--teal); font-weight: 600; }
+
+    /* âââ LAYOUT âââââââââââââââââââââââââââââââââââââââââââââââ */
+    .main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 32px 40px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+
+    .section-badge {
+      background: var(--navy);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 20px;
+    }
+
+    /* âââ ENGAGEMENT CARDS âââââââââââââââââââââââââââââââââââââ */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,.07);
+      padding: 16px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .card.on-track::after  { background: var(--success); }
+    .card.closing::after   { background: var(--purple); }
+    .card.proposal::after  { background: var(--blue); }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 18px rgba(0,0,0,.12);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .client-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--navy);
+      color: #fff;
+      letter-spacing: .4px;
+    }
+
+    .status-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: .3px;
+    }
+    .status-tag.on-track  { background: var(--success-bg); color: var(--success); }
+    .status-tag.closing   { background: var(--purple-bg);  color: var(--purple); }
+    .status-tag.proposal  { background: var(--blue-bg);    color: var(--blue); }
+
+    .card-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .card-owner {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .card-metrics {
+      display: flex;
+      gap: 6px;
+    }
+
+    .metric {
+      flex: 1;
+      background: var(--bg);
+      border-radius: 7px;
+      padding: 7px 4px 5px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text);
+    }
+    .metric-val.green  { color: var(--success); }
+    .metric-val.amber  { color: var(--warn); }
+    .metric-val.alert  { color: var(--orange); }
+    .metric-val.dim    { color: var(--subtle); font-size: 13px; }
+
+    .metric-lbl {
+      font-size: 9px;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-top: 2px;
+    }
+
+    .card-deadline {
+      font-size: 11px;
+      background: var(--bg);
+      border-radius: 5px;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--muted);
+    }
+    .card-deadline b { color: var(--text); font-weight: 700; }
+    .card-deadline.urgent b { color: var(--orange); }
+
+    .card-report {
+      font-size: 10px;
+      color: var(--subtle);
+    }
+
+    /* âââ SUCCESS MEASURES âââââââââââââââââââââââââââââââââââââ */
+    .sm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .sm-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sm-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sm-status {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: .3px;
+    }
+    .sm-status.defined     { background: var(--success-bg); color: var(--success); }
+    .sm-status.partial     { background: var(--warn-bg);    color: var(--warn); }
+    .sm-status.not-defined { background: var(--danger-bg);  color: var(--danger); }
+    .sm-status.na          { background: var(--bg);         color: var(--subtle); }
+
+    .sm-score {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .sm-score-val {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .sm-score-val.strong  { color: var(--success); }
+    .sm-score-val.dev     { color: var(--warn); }
+    .sm-score-val.attn    { color: var(--danger); }
+    .sm-score-val.none    { color: var(--subtle); font-size: 16px; }
+    .sm-score-lbl { font-size: 11px; color: var(--muted); }
+
+    .sm-name { font-size: 12px; font-weight: 700; color: var(--text); }
+
+    .sm-measures {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sm-measures li {
+      font-size: 11px;
+      color: var(--text);
+      padding-left: 12px;
+      position: relative;
+    }
+    .sm-measures li::before {
+      content: 'â';
+      position: absolute;
+      left: 0;
+      color: var(--success);
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .sm-note {
+      font-size: 11px;
+      color: var(--muted);
+      font-style: italic;
+      padding-top: 2px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sm-empty {
+      font-size: 12px;
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    /* âââ ATTENTION PANEL ââââââââââââââââââââââââââââââââââââââ */
+    .attention {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.07);
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .panel-hd {
+      background: linear-gradient(120deg, var(--navy) 0%, var(--navy-mid) 100%);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-hd-title { font-size: 14px; font-weight: 700; color: #fff; }
+    .panel-hd-sub   { font-size: 11px; color: rgba(255,255,255,.5); margin-top: 2px; }
+
+    .priority-group { border-bottom: 1px solid var(--border); }
+    .priority-group:last-child { border-bottom: none; }
+
+    .priority-row {
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(0,0,0,.025);
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot.high     { background: var(--danger); }
+    .dot.medium   { background: var(--warn); }
+    .dot.awareness { background: var(--blue); }
+
+    .priority-txt {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+    }
+    .priority-txt.high     { color: var(--danger); }
+    .priority-txt.medium   { color: var(--warn); }
+    .priority-txt.awareness { color: var(--blue); }
+
+    .attn-item {
+      display: grid;
+      grid-template-columns: 62px 72px 1fr 160px 90px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      border-bottom: 1px solid rgba(0,0,0,.04);
+      transition: background .1s;
+    }
+    .attn-item:last-child { border-bottom: none; }
+    .attn-item:hover { background: rgba(0,0,0,.02); }
+
+    .attn-client {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 3px;
+      background: var(--navy);
+      color: #fff;
+      text-align: center;
+    }
+
+    .attn-type {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 4px;
+      text-align: center;
+    }
+    .attn-type.risk     { background: var(--danger-bg); color: var(--danger); }
+    .attn-type.issue    { background: var(--warn-bg);   color: var(--warn); }
+    .attn-type.action   { background: var(--purple-bg); color: var(--purple); }
+    .attn-type.proposal { background: var(--blue-bg);   color: var(--blue); }
+
+    .attn-desc { font-size: 12px; color: var(--text); line-height: 1.4; }
+
+    .attn-owner { font-size: 11px; color: var(--muted); }
+
+    .due-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-align: center;
+    }
+    .due-tag.overdue  { background: var(--danger-bg); color: var(--danger); }
+    .due-tag.upcoming { background: var(--warn-bg);   color: var(--warn); }
+    .due-tag.tbc      { background: var(--bg);        color: var(--subtle); }
+
+    /* âââ TWO-COL âââââââââââââââââââââââââââââââââââââââââââââââ */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.07);
+      overflow: hidden;
+    }
+
+    /* âââ RAID TABLE âââââââââââââââââââââââââââââââââââââââââââ */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: rgba(0,0,0,.03);
+      padding: 9px 14px;
+      text-align: left;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      color: var(--subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      font-size: 12px;
+      border-bottom: 1px solid rgba(0,0,0,.04);
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(0,0,0,.02); }
+
+    /* âââ MILESTONES ââââââââââââââââââââââââââââââââââââââââââââ */
+    .milestone {
+      display: grid;
+      grid-template-columns: 84px 52px 1fr 120px;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      border-bottom: 1px solid rgba(0,0,0,.04);
+      transition: background .1s;
+    }
+    .milestone:last-child { border-bottom: none; }
+    .milestone:hover { background: rgba(0,0,0,.02); }
+
+    .ms-date { font-size: 11px; font-weight: 700; color: var(--text); }
+    .ms-date.soon { color: var(--orange); }
+
+    .ms-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: var(--navy);
+      color: #fff;
+      text-align: center;
+    }
+
+    .ms-item  { font-size: 12px; color: var(--text); }
+    .ms-owner { font-size: 11px; color: var(--muted); text-align: right; }
+
+    /* âââ FOOTER ââââââââââââââââââââââââââââââââââââââââââââââââ */
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--subtle);
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- âââ HEADER âââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">emer<em>gn</em></div>
+    <div class="vr"></div>
+    <div class="header-title">Engagements Dashboard</div>
+  </div>
+  <div class="header-right">
+    <div class="stat-pill"><strong id="stat-active">â</strong> Active</div>
+    <div class="stat-pill"><strong id="stat-raid">â</strong> Open RAID</div>
+    <div class="stat-pill"><strong id="stat-overdue">â</strong> Overdue</div>
+    <div class="last-updated">Updated <b>15 April 2026</b></div>
+  </div>
+</header>
+
+<!-- âââ MAIN ââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+<div class="main">
+
+  <!-- ENGAGEMENT CARDS -->
+  <div class="section-head">
+    <span class="section-label">Engagements</span>
+    <span class="section-badge" id="card-count">6</span>
+  </div>
+  <div class="cards" id="cards"></div>
+
+  <!-- SUCCESS MEASURES -->
+  <div class="section-head">
+    <span class="section-label">Success Measures</span>
+  </div>
+  <div class="sm-grid" id="sm-grid"></div>
+
+  <!-- ATTENTION PANEL -->
+  <div class="section-head">
+    <span class="section-label">Needs Attention</span>
+    <span class="section-badge" id="attn-count">â</span>
+  </div>
+  <div class="attention">
+    <div class="panel-hd">
+      <div>
+        <div class="panel-hd-title">â¡ Items Requiring Leadership Attention</div>
+        <div class="panel-hd-sub">Priority-ordered across all active engagements Â· Click any card above to open its SharePoint source</div>
+      </div>
+    </div>
+    <div id="attn-body"></div>
+  </div>
+
+  <!-- RAID + MILESTONES -->
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-hd-title">Open RAID Items</div>
+        <span id="raid-count" style="background:rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;">â</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th><th>Type</th><th>Description</th><th>Owner</th><th>Due</th>
+          </tr>
+        </thead>
+        <tbody id="raid-body"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-hd-title">Upcoming Milestones â Next 30 Days</div>
+      </div>
+      <div id="milestones"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Emergn Engagements Dashboard &nbsp;Â·&nbsp; Data sourced from SharePoint &nbsp;Â·&nbsp; April 2026
+</div>
+
+<!-- âââ DATA + RENDER âââââââââââââââââââââââââââââââââââââââââââââ -->
+<script>
+const ENGAGEMENTS = [
+  {
+    id: 'bsc',
+    client: 'Boston Scientific', tag: 'BSC',
+    name: 'Product Capability Framework',
+    owner: 'Chris Gray',
+    status: 'on-track',
+    smStatus: 'none', openItems: 1,
+    deadline: '24 Apr 2026', urgent: false,
+    lastReport: '10 Apr 2026',
+    url: 'https://emergn.sharepoint.com/sites/BostonScientific/Shared%20Documents/Microsoft%20Planner/Phase%202%20Tasks_afa33b6a167d0e2a/Status%20Reports/%28April%203%2C%202026%20to%20April%2010%2C%202026%29%20Report%20for%20BSC%20-%20Product%20Capability%20Framework.loop'
+  },
+  {
+    id: 'lbg',
+    client: 'Lloyds Banking Group', tag: 'LBG',
+    name: 'Central Learning',
+    owner: 'David Boni',
+    status: 'on-track',
+    smStatus: 'partial', openItems: 2,
+    deadline: '16 Apr 2026', urgent: true,
+    lastReport: '10 Apr 2026',
+    url: 'https://emergn.sharepoint.com/sites/LloydsBankingGroupEmergn/SitePages/%28April-3%2C-2026-to-April-10%2C-2026%29-Report-for-LBG-Central-Learning.loop%282%29.aspx'
+  },
+  {
+    id: 'iau',
+    client: 'IAU', tag: 'IAU',
+    name: 'Product Management Academy',
+    owner: 'Steven Angelo-Eadie',
+    status: 'closing',
+    smStatus: 'none', openItems: 4,
+    deadline: 'Late Apr 2026', urgent: false,
+    lastReport: '13 Feb 2026',
+    url: 'https://emergn.sharepoint.com/sites/IAUProductManagementQ42025'
+  },
+  {
+    id: 'hhg',
+    client: 'HH Global', tag: 'HHG',
+    name: 'Agile Practitioner Pathway',
+    owner: 'Andrew McDonagh',
+    status: 'on-track',
+    smStatus: 'defined', openItems: 1,
+    deadline: 'Ongoing', urgent: false,
+    lastReport: '14 Apr 2026',
+    url: 'https://emergn.sharepoint.com/sites/HHGlobal644'
+  },
+  {
+    id: 'tls-digital',
+    client: 'The Law Society', tag: 'TLS',
+    name: 'Digital Experience',
+    owner: 'Charles Grant',
+    status: 'on-track',
+    smStatus: 'none', openItems: 0,
+    deadline: 'Ongoing', urgent: false,
+    lastReport: '10 Apr 2026',
+    url: 'https://emergn.sharepoint.com/sites/LawSocietyEmergn/SitePages/%28April-3%2C-2026-to-April-10%2C-2026%29-Report-for-Digital-Experience-%28Website-%26-Marketing-Automation%29.loop%282%29.aspx'
+  },
+  {
+    id: 'tls-roadmaps',
+    client: 'The Law Society', tag: 'TLS',
+    name: 'Strategic Roadmaps Follow-on',
+    owner: 'TBC',
+    status: 'proposal',
+    smStatus: 'na', openItems: 0,
+    deadline: 'TBC', urgent: false,
+    lastReport: '15 Apr 2026',
+    url: 'https://emergn.sharepoint.com/sites/LawSocietyEmergn/Shared%20Documents/Strategic%20Roadmaps%20Follow-on/01_Proposals%20and%20Contracts/The%20Law%20Society%20Strategic%20Roadmaps%20Follow-on%20Proposal_DRAFT.pptx'
+  }
+];
+
+const STATUS_LABEL = { 'on-track': 'On Track', 'closing': 'Closing', 'proposal': 'In Proposal' };
+
+const SUCCESS_MEASURES = [
+  {
+    id: 'hhg',
+    client: 'HHG',
+    name: 'HH Global â Agile Practitioner Pathway',
+    status: 'defined',
+    statusLabel: 'Defined',
+    headline: '7.2â8.5',
+    headlineSub: '/10 session feedback',
+    measures: [
+      '55% YoY reduction in Product Discovery lead time',
+      '56% YoY reduction in Product Delivery lead times (Catalog / PM)',
+      '60% YoY reduction in Product Delivery lead times (Procure)',
+      '$96,500 net savings identified (2,333 hrs/annum â Epic 92059)'
+    ],
+    note: 'Source: HHGlobal644 SharePoint site'
+  },
+  {
+    id: 'lbg',
+    client: 'LBG',
+    name: 'LBG â Central Learning',
+    status: 'partial',
+    statusLabel: 'Partial',
+    headline: '+100',
+    headlineSub: 'NPS (BC6)',
+    measures: [
+      'Strategy Bootcamp 6: NPS +100 (caveat: 40% response rate)',
+      'Strategy Bootcamp 3: NPS +90 (10 respondents)',
+      'SkillSpark S4: NPS +39 (641+ colleagues)'
+    ],
+    note: 'Informal NPS from status reports â formal VFQ success measures not yet on site'
+  },
+  {
+    id: 'bsc',
+    client: 'BSC',
+    name: 'Boston Scientific â Product Capability Framework',
+    status: 'not-defined',
+    statusLabel: 'Not Found',
+    headline: null,
+    headlineSub: null,
+    measures: [],
+    note: 'No success measures document found on the BSC SharePoint site'
+  },
+  {
+    id: 'tls-digital',
+    client: 'TLS',
+    name: 'The Law Society â Digital Experience',
+    status: 'not-defined',
+    statusLabel: 'Not Found',
+    headline: null,
+    headlineSub: null,
+    measures: [],
+    note: 'No success measures document found on the LawSocietyEmergn SharePoint site'
+  },
+  {
+    id: 'iau',
+    client: 'IAU',
+    name: 'IAU â Product Management Academy',
+    status: 'not-defined',
+    statusLabel: 'Not Found',
+    headline: null,
+    headlineSub: null,
+    measures: [],
+    note: 'In closeout â no success measures found on the IAU SharePoint site'
+  },
+  {
+    id: 'tls-roadmaps',
+    client: 'TLS',
+    name: 'TLS â Strategic Roadmaps Follow-on',
+    status: 'na',
+    statusLabel: 'N/A',
+    headline: null,
+    headlineSub: null,
+    measures: [],
+    note: 'In proposal â success measures not applicable at this stage'
+  }
+];
+
+const ATTENTION = [
+  { p:'high',     eng:'BSC', type:'Risk',     desc:'PCM Workshop scheduling delayed â BSC leadership capacity constrained',                                   owner:'Chris Gray',                                      due:'25 Mar', overdue:true  },
+  { p:'high',     eng:'LBG', type:'Risk',     desc:'Resource planning â robust process for capacity contention when new work is allocated',                owner:'David Boni, Tim Bailey',                          due:'16 Apr', overdue:false },
+  { p:'medium',   eng:'LBG', type:'Risk',     desc:'IP & asset creation delayed â David & Elisabetta at capacity until May, sales collateral blocked',        owner:'David Boni, Elisabetta Conradi',                  due:'16 Apr', overdue:false },
+  { p:'medium',   eng:'LBG', type:'Issue',    desc:'Facilitator guide stuck at 90% completion â affecting Discovery Bootcamp readiness',                     owner:'D. Boni, E. Conradi, Z. Rozentals',               due:'10 Apr', overdue:true  },
+  { p:'medium',   eng:'IAU', type:'Action',   desc:'Programme closing event â scheduling and logistics not yet confirmed',                                    owner:'Steven Angelo-Eadie, Alex Adamopoulos',           due:'Late Apr', overdue:false },
+  { p:'medium',   eng:'IAU', type:'Action',   desc:'Certification unresolved for Mussad and two colleagues',                                                                       owner:'Steven Angelo-Eadie',                             due:'TBC',      overdue:false },
+  { p:'medium',   eng:'IAU', type:'Action',   desc:'Showcase event â final plan and invitations not yet issued',                                              owner:'Steven Angelo-Eadie',                             due:'TBC',      overdue:false },
+  { p:'awareness',eng:'IAU', type:'Action',   desc:'End of engagement report and final recommendations pending',                                               owner:'Steven Angelo-Eadie',                             due:'TBC',      overdue:false },
+  { p:'awareness',eng:'TLS', type:'Proposal', desc:'Strategic Roadmaps Follow-on proposal drafted â awaiting client decision to proceed',                     owner:'TBC',                                             due:'TBC',      overdue:false }
+];
+
+const MILESTONES = [
+  { date:'16 Apr',        eng:'LBG', item:'Resource planning RAID review',           owner:'David Boni, Tim Bailey',              soon:true  },
+  { date:'16 Apr',        eng:'LBG', item:'IP & asset creation RAID review',         owner:'David Boni, Elisabetta Conradi',       soon:false },
+  { date:'20â24 Apr',     eng:'LBG', item:'CJM Bootcamp 33 â Delivery',             owner:'Charles Grant, Emily de Vale',        soon:false },
+  { date:'22 Apr',        eng:'LBG', item:'BC9 DLY Kick-off call',                  owner:'TBC',                                 soon:false },
+  { date:'23 Apr',        eng:'LBG', item:'S5 Testing Solution Ideas â Delivery',   owner:'Elisabetta Conradi, David Boni',      soon:false },
+  { date:'24 Apr',        eng:'BSC', item:'PM/PO Workshop Run',                     owner:'Chris Gray, Rob Padmore',             soon:false },
+  { date:'Late Apr',      eng:'IAU', item:'Programme closing event',                owner:'Steven Angelo-Eadie',                 soon:false },
+  { date:'29 Aprâ1 May',  eng:'LBG', item:'BC9 DLY â Delivery',                    owner:'TBC',                                 soon:false },
+  { date:'21 May',        eng:'LBG', item:'S6 Making Ideas Visible â Content',      owner:'Elisabetta Conradi, David Boni',      soon:false }
+];
+
+/* ââ helpers ââ */
+function tag(cls, text) {
+  return `<span class="${cls}">${text}</span>`;
+}
+
+const SM_STATUS_ICON  = { defined: 'â', partial: '~', none: 'â', na: 'â' };
+const SM_STATUS_COLOR = { defined: 'green', partial: 'amber', none: 'alert', na: 'dim' };
+const SM_STATUS_LBL   = { defined: 'Measures', partial: 'Partial', none: 'No Measures', na: 'N/A' };
+
+/* ââ cards ââ */
+function renderCards() {
+  const el = document.getElementById('cards');
+  el.innerHTML = ENGAGEMENTS.map(e => {
+    const smIcon  = SM_STATUS_ICON[e.smStatus]  || 'â';
+    const smColor = SM_STATUS_COLOR[e.smStatus] || 'dim';
+    const smLbl   = SM_STATUS_LBL[e.smStatus]   || 'â';
+    const itemsVal = e.openItems > 0
+      ? `<div class="metric-val alert">${e.openItems}</div>`
+      : `<div class="metric-val dim">0</div>`;
+
+    return `
+      <a class="card ${e.status}" href="${e.url}" target="_blank" rel="noopener">
+        <div class="card-top">
+          <div class="client-tag">${e.tag}</div>
+          <div class="status-tag ${e.status}">${STATUS_LABEL[e.status]}</div>
+        </div>
+        <div class="card-name">${e.name}</div>
+        <div class="card-owner">ð¤ ${e.owner}</div>
+        <div class="card-metrics">
+          <div class="metric">
+            <div class="metric-val ${smColor}" style="font-size:15px;">${smIcon}</div>
+            <div class="metric-lbl">${smLbl}</div>
+          </div>
+          <div class="metric">${itemsVal}<div class="metric-lbl">Open Items</div></div>
+        </div>
+        <div class="card-deadline ${e.urgent ? 'urgent' : ''}">
+          <span style="color:var(--subtle);font-size:10px;">Next:&nbsp;</span>
+          <b>${e.deadline}</b>
+        </div>
+        <div class="card-report">Last report: ${e.lastReport}</div>
+      </a>`;
+  }).join('');
+}
+
+/* ââ success measures ââ */
+function renderSuccessMeasures() {
+  document.getElementById('sm-grid').innerHTML = SUCCESS_MEASURES.map(s => {
+    const hasMeasures = s.measures && s.measures.length > 0;
+    const scoreHtml = s.headline
+      ? `<div class="sm-score">
+           <div class="sm-score-val ${s.status === 'defined' ? 'strong' : s.status === 'partial' ? 'dev' : 'none'}">${s.headline}</div>
+           ${s.headlineSub ? `<div class="sm-score-lbl">${s.headlineSub}</div>` : ''}
+         </div>`
+      : '';
+    const measuresHtml = hasMeasures
+      ? `<ul class="sm-measures">${s.measures.map(m => `<li>${m}</li>`).join('')}</ul>`
+      : `<div class="sm-empty">No success measures found on engagement site</div>`;
+
+    return `
+      <div class="sm-card">
+        <div class="sm-card-top">
+          <div class="sm-name">
+            <span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:3px;background:var(--navy);color:#fff;margin-right:7px;">${s.client}</span>${s.name.replace(/^[^â]+â\s*/, '')}
+          </div>
+          <div class="sm-status ${s.status}">${s.statusLabel}</div>
+        </div>
+        ${scoreHtml}
+        ${measuresHtml}
+        <div class="sm-note">${s.note}</div>
+      </div>`;
+  }).join('');
+}
+
+/* ââ attention ââ */
+function renderAttention() {
+  const groups = [
+    { key:'high',      label:'ð´ High Priority' },
+    { key:'medium',    label:'ð¡ Medium Priority' },
+    { key:'awareness', label:'ðµ For Awareness' }
+  ];
+
+  let html = '';
+  groups.forEach(g => {
+    const items = ATTENTION.filter(i => i.p === g.key);
+    if (!items.length) return;
+    html += `
+      <div class="priority-group">
+        <div class="priority-row">
+          <div class="dot ${g.key}"></div>
+          <div class="priority-txt ${g.key}">${g.label}</div>
+        </div>
+        ${items.map(i => {
+          const dueCls = i.overdue ? 'overdue' : i.due === 'TBC' ? 'tbc' : 'upcoming';
+          return `
+            <div class="attn-item">
+              <div class="attn-client">${i.eng}</div>
+              <div class="attn-type ${i.type.toLowerCase()}">${i.type}</div>
+              <div class="attn-desc">${i.desc}</div>
+              <div class="attn-owner">${i.owner}</div>
+              <div class="due-tag ${dueCls}">${i.due}</div>
+            </div>`;
+        }).join('')}
+      </div>`;
+  });
+
+  document.getElementById('attn-body').innerHTML = html;
+  document.getElementById('attn-count').textContent = ATTENTBÏlength;
+}
+
+/* ââ raid ââ */
+function renderRaid() {
+  const raidItems = ATTENTBÏfilter(i => i.type !== 'Proposal');
+  document.getElementById('raid-body').innerHTML = raidItems.map(i => {
+    const dueCls = i.overdue ? 'overdue' : i.due === 'TBC' ? 'tbc' : 'upcoming';
+    return `<tr>
+      <td><div class="attn-client" style="font-size:9px;padding:2px 5px;">${i.eng}</div></td>
+      <td><div class="attn-type ${i.type.toLowerCase()}" style="font-size:9px;padding:2px 5px;">${i.type}</div></td>
+      <td><div class="attn-desc">${i.desc}</div></td>
+      <td><span class="attn-owner">${i.owner}</span></td>
+      <td><div class="due-tag ${dueCls}">${i.due}</div></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('raid-count').textContent = raidItems.length;
+}
+
+/* ââ milestones ââ */
+function renderMilestones() {
+  document.getElementById('milestones').innerHTML = MILESTONES.map(m => `
+    <div class="milestone">
+      <div class="ms-date ${m.soon ? 'soon' : ''}">${m.date}</div>
+      <div class="ms-badge">${m.eng}</div>
+      <div class="ms-item">${m.item}</div>
+      <div class="ms-owner">${m.owner}</div>
+    </div>`).join('');
+}
+
+/* ââ header stats ââ */
+function updateStats() {
+  const active = ENGAGEMENTS.filter(e => e.status !== 'proposal').length;
+  const raid = ATTENTBÏfilter(i => i.type !== 'Proposal').length;
+  const overdue = ATTENTION.filter(i => i.overdue).length;
+  document.getElementById('stat-active').textContent = active;
+  document.getElementById('stat-raid').textContent = raid;
+  document.getElementById('stat-overdue').textContent = overdue;
+}
+
+renderCards();
+renderSuccessMeasures();
+renderAttention();
+renderRaid();
+renderMilestones();
+updateStats();
+</script>
+</body>
+</html>
